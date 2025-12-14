@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Luyện phản xạ Anh–Việt theo Chủ đề</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f4f4;
+}
+
+.container {
+    max-width: 900px; /* Tăng chiều rộng để phù hợp với dữ liệu */
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.folder-btn {
+    padding: 12px 18px;
+    margin: 8px 5px;
+    border: none;
+    background: #007bff;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    font-size: 16px;
+}
+
+.folder-btn:hover {
+    background: #0056b3;
+}
+
+#vietnamese {
+    font-size: 26px; /* Kích thước lớn hơn cho câu luyện tập */
+    font-weight: bold;
+    margin-top: 30px;
+    color: #333;
+    min-height: 40px; /* Đảm bảo chiều cao tối thiểu */
+}
+
+#english {
+    display: none;
+    font-size: 22px;
+    margin-top: 20px;
+    padding: 15px;
+    background: #e8ffe8;
+    border-left: 6px solid #28a745; /* Màu xanh lá cây nổi bật */
+    border-radius: 4px;
+    color: #0056b3;
+}
+
+.action-btn {
+    padding: 12px 25px;
+    margin: 15px 10px 0 0;
+    border: none;
+    background: darkorange;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    font-size: 16px;
+}
+
+.action-btn:hover {
+    background: #b85e00;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2>Luyện phản xạ Anh – Việt theo Chủ đề (15 câu/chủ đề)</h2>
+
+    <h3>Chọn Chủ đề:</h3>
+    <div id="dayButtons"></div>
+
+    <div id="practiceArea" style="display:none;">
+        <p id="vietnamese"></p>
+        <p id="english"></p>
+
+        <button class="action-btn" onclick="showEnglish()">Hiện câu tiếng Anh</button>
+        <button class="action-btn" onclick="randomSentence()">Câu tiếp theo</button>
+    </div>
+</div>
+
+<script>
+// DANH SÁCH CÂU MẪU – Dữ liệu đã được chia theo chủ đề
+const DATA = {
+    "1. Giải Trí": [
+        {vi: "Bộ phim bom tấn này đã phá vỡ kỷ lục phòng vé.", en: "This blockbuster movie broke box office records."},
+        {vi: "Họ đang tổ chức một buổi hòa nhạc ngoài trời miễn phí.", en: "They are holding a free open-air concert."},
+        {vi: "Tôi thường chơi game để thư giãn sau giờ làm.", en: "I often play games to unwind after work."},
+        {vi: "Chương trình tạp kỹ đó rất hài hước và có nhiều ngôi sao nổi tiếng.", en: "That variety show is hilarious and features many famous celebrities."},
+        {vi: "Bạn đã xem tập cuối của bộ phim truyền hình dài tập đó chưa?", en: "Have you seen the final episode of that TV series yet?"},
+        {vi: "Nghệ sĩ đó có một giọng hát đầy nội lực và cảm xúc.", en: "That artist has a powerful and emotional singing voice."},
+        {vi: "Buổi biểu diễn ánh sáng và âm thanh thực sự rất ngoạn mục.", en: "The light and sound show was truly spectacular."},
+        {vi: "Tôi đang tải một bộ phim tài liệu về lịch sử tự nhiên.", en: "I am downloading a documentary about natural history."},
+        {vi: "Họ đã phát hành một album mới với những ca khúc sôi động.", en: "They released a new album with energetic tracks."},
+        {vi: "Những trò chơi điện tử thể thao điện tử đang thu hút lượng lớn khán giả.", en: "E-sports video games are attracting a large audience."},
+        {vi: "Cuốn tiểu thuyết này đã được chuyển thể thành phim điện ảnh.", en: "This novel has been adapted into a motion picture."},
+        {vi: "Chúng tôi đã giành được vé hàng ghế đầu cho vở kịch Broadway.", en: "We scored front-row tickets for the Broadway play."},
+        {vi: "Cô ấy là một diễn viên tài năng với khả năng nhập vai đa dạng.", en: "She is a talented actress with a versatile acting range."},
+        {vi: "Màn ảo thuật của anh ta khiến cả khán phòng phải kinh ngạc.", en: "His magic trick astounded the entire audience."},
+        {vi: "Tôi thích nghe podcast về các câu chuyện tội phạm có thật.", en: "I enjoy listening to podcasts about true crime stories."}
+    ],
+    "2. Công Nghệ": [
+        {vi: "Cần phải cập nhật hệ điều hành để vá lỗ hổng bảo mật.", en: "The operating system needs to be updated to patch the security vulnerability."},
+        {vi: "Công nghệ AI đang thay đổi cách chúng ta làm việc.", en: "AI technology is transforming the way we work."},
+        {vi: "Điện thoại thông minh mới này có màn hình OLED độ phân giải cao.", en: "This new smartphone has a high-resolution OLED screen."},
+        {vi: "Tốc độ kết nối internet của tôi rất chậm vào buổi tối.", en: "My internet connection speed is very slow in the evening."},
+        {vi: "Nhà phát triển đã tung ra phiên bản beta của ứng dụng.", en: "The developer has rolled out the beta version of the application."},
+        {vi: "Dữ liệu lớn (Big Data) đóng vai trò quan trọng trong việc ra quyết định.", en: "Big Data plays a crucial role in decision-making."},
+        {vi: "Chúng tôi đang sử dụng điện toán đám mây để lưu trữ tệp.", en: "We are using cloud computing for file storage."},
+        {vi: "Sạc không dây giúp cho việc nạp pin thiết bị trở nên tiện lợi hơn.", en: "Wireless charging makes device powering more convenient."},
+        {vi: "Thiết bị đeo thông minh theo dõi các chỉ số sức khỏe của bạn.", en: "The smart wearable device tracks your health metrics."},
+        {vi: "Blockchain là công nghệ nền tảng của tiền điện tử.", en: "Blockchain is the underlying technology of cryptocurrency."},
+        {vi: "Cần phải sao lưu dữ liệu thường xuyên để tránh mất mát.", en: "Data needs to be backed up regularly to prevent loss."},
+        {vi: "Mạng 5G hứa hẹn tốc độ tải xuống cực nhanh.", en: "5G networks promise incredibly fast download speeds."},
+        {vi: "Lập trình viên đang gỡ lỗi mã trước khi triển khai.", en: "The programmer is debugging the code before deployment."},
+        {vi: "Thực tế ảo (VR) mang lại trải nghiệm nhập vai sâu sắc.", en: "Virtual Reality (VR) provides a deeply immersive experience."},
+        {vi: "Hãy xóa bộ nhớ đệm để cải thiện hiệu suất trình duyệt.", en: "Clear the cache to improve browser performance."}
+    ],
+    "3. Văn Hóa": [
+        {vi: "Lễ hội truyền thống này được tổ chức hàng năm.", en: "This traditional festival is held annually."},
+        {vi: "Bảo tàng đang trưng bày các hiện vật lịch sử quý giá.", en: "The museum is displaying precious historical artifacts."},
+        {vi: "Tôi đang đọc một cuốn sách về triết học phương Đông.", en: "I am reading a book about Eastern philosophy."},
+        {vi: "Phải tôn trọng phong tục tập quán địa phương khi đi du lịch.", en: "You must respect local customs and practices when traveling."},
+        {vi: "Nghệ thuật thư pháp là một hình thức biểu đạt đẹp đẽ.", en: "Calligraphy is a beautiful form of expression."},
+        {vi: "Thành phố này có một di sản kiến trúc phong phú.", en: "This city has a rich architectural heritage."},
+        {vi: "Sự giao thoa văn hóa tạo ra những xu hướng mới mẻ.", en: "Cultural exchange creates fresh and new trends."},
+        {vi: "Người dân địa phương rất hiếu khách và thân thiện.", en: "The local residents are very hospitable and friendly."},
+        {vi: "Họ đang bảo tồn những điệu múa dân gian cổ xưa.", en: "They are preserving the ancient folk dances."},
+        {vi: "Phong cách ăn mặc của họ chịu ảnh hưởng từ thời kỳ Phục hưng.", en: "Their dressing style is influenced by the Renaissance period."},
+        {vi: "Tín ngưỡng dân gian đóng một vai trò quan trọng trong đời sống tinh thần.", en: "Folk beliefs play an important role in spiritual life."},
+        {vi: "Sự đa dạng ngôn ngữ làm nên nét độc đáo của quốc gia này.", en: "Linguistic diversity constitutes the uniqueness of this nation."},
+        {vi: "Nghệ thuật trình diễn đường phố thu hút sự chú ý của người qua đường.", en: "Street performance art catches the attention of passersby."},
+        {vi: "Truyền miệng là cách lưu truyền các câu chuyện thần thoại.", en: "Oral tradition is the way mythical stories are passed down."},
+        {vi: "Giá trị cốt lõi của nền văn hóa này là sự tôn trọng người lớn tuổi.", en: "The core value of this culture is respect for the elders."}
+    ],
+    "4. Môi Trường": [
+        {vi: "Chúng ta nên giảm thiểu rác thải nhựa dùng một lần.", en: "We should minimize single-use plastic waste."},
+        {vi: "Biến đổi khí hậu là mối đe dọa toàn cầu.", en: "Climate change is a global threat."},
+        {vi: "Việc tái chế giấy và thủy tinh giúp tiết kiệm tài nguyên thiên nhiên.", en: "Recycling paper and glass helps conserve natural resources."},
+        {vi: "Khu rừng nhiệt đới đó là hệ sinh thái đa dạng sinh học.", en: "That rainforest is a biodiversity ecosystem."},
+        {vi: "Chính phủ đang thực hiện các chính sách năng lượng sạch.", en: "The government is implementing clean energy policies."},
+        {vi: "Mực nước biển dâng cao do băng tan ở cực.", en: "Sea levels are rising due to melting polar ice."},
+        {vi: "Việc sử dụng năng lượng mặt trời là một giải pháp bền vững.", en: "The use of solar power is a sustainable solution."},
+        {vi: "Ô nhiễm không khí ở các thành phố lớn đã đạt mức báo động.", en: "Air pollution in major cities has reached alarming levels."},
+        {vi: "Hãy tắt đèn khi không sử dụng để tiết kiệm điện.", en: "Turn off the lights when not in use to save electricity."},
+        {vi: "Công tác bảo tồn thiên nhiên là trách nhiệm của mỗi người.", en: "Nature conservation is everyone's responsibility."},
+        {vi: "Hiện tượng nóng lên toàn cầu ảnh hưởng đến chu kỳ thời tiết.", en: "Global warming affects weather cycles."},
+        {vi: "Họ đang trồng cây để phủ xanh đồi trọc.", en: "They are planting trees to reforest barren hills."},
+        {vi: "Cần phải có biện pháp mạnh mẽ hơn để kiểm soát xả thải công nghiệp.", en: "Stronger measures are needed to control industrial discharge."},
+        {vi: "Môi trường sống của các loài động vật hoang dã đang bị thu hẹp.", en: "The habitat of wild animals is shrinking."},
+        {vi: "Nguồn nước sạch đang trở nên khan hiếm ở nhiều khu vực.", en: "Clean water sources are becoming scarce in many areas."}
+    ],
+    "5. Giao Thông": [
+        {vi: "Giờ cao điểm, đường phố luôn bị kẹt xe nghiêm trọng.", en: "During rush hour, the streets are always severely gridlocked."},
+        {vi: "Tôi thích sử dụng phương tiện giao thông công cộng để giảm ô nhiễm.", en: "I prefer using public transportation to reduce pollution."},
+        {vi: "Cần phải tuân thủ nghiêm ngặt luật giao thông đường bộ.", en: "Road traffic laws must be strictly followed."},
+        {vi: "Vòng xuyến đó là một điểm đen tai nạn thường xuyên.", en: "That roundabout is a frequent accident black spot."},
+        {vi: "Hệ thống tàu điện ngầm mới đã giúp giảm tải cho đường bộ.", en: "The new subway system has helped ease the load on the roads."},
+        {vi: "Phà là phương tiện hiệu quả để đi lại giữa các đảo.", en: "Ferries are an efficient means of transportation between islands."},
+        {vi: "Chi phí cầu đường đã tăng đáng kể trong năm nay.", en: "Toll road fees have increased significantly this year."},
+        {vi: "Lái xe vượt quá tốc độ cho phép là hành vi nguy hiểm.", en: "Driving above the speed limit is a dangerous behavior."},
+        {vi: "Họ đang lắp đặt camera giám sát giao thông thông minh.", en: "They are installing smart traffic surveillance cameras."},
+        {vi: "Máy bay không người lái đang được thử nghiệm để giao hàng.", en: "Drones are being tested for package delivery."},
+        {vi: "Bạn phải xuất trình giấy phép lái xe và giấy tờ xe khi bị cảnh sát yêu cầu.", en: "You must present your driver's license and vehicle registration upon police request."},
+        {vi: "Cần có thêm làn đường dành riêng cho xe đạp trong thành phố.", en: "More dedicated bicycle lanes are needed in the city."},
+        {vi: "Chuyến tàu bị hoãn do lỗi kỹ thuật đột xuất.", en: "The train was delayed due to an unexpected technical failure."},
+        {vi: "Hãy luôn thắt dây an toàn khi ngồi trên xe ô tô.", en: "Always wear your seat belt when riding in a car."},
+        {vi: "Ứng dụng gọi xe giúp việc di chuyển trở nên dễ dàng hơn.", en: "Ride-hailing apps make transportation easier."}
+    ],
+    "6. Sức Khỏe": [
+        {vi: "Tập thể dục thường xuyên có lợi cho sức khỏe tim mạch.", en: "Regular exercise is beneficial for cardiovascular health."},
+        {vi: "Chế độ ăn uống cân bằng rất quan trọng để duy trì sức khỏe.", en: "A balanced diet is crucial for maintaining well-being."},
+        {vi: "Cô ấy đang cố gắng kiểm soát mức đường huyết của mình.", en: "She is trying to manage her blood sugar levels."},
+        {vi: "Ngủ đủ giấc là điều cần thiết để phục hồi năng lượng.", en: "Getting enough sleep is essential for energy recovery."},
+        {vi: "Tôi đã đặt lịch khám sức khỏe tổng quát hàng năm.", en: "I have scheduled my annual general health check-up."},
+        {vi: "Giảm căng thẳng có thể cải thiện sức khỏe tinh thần đáng kể.", en: "Stress reduction can significantly improve mental health."},
+        {vi: "Anh ấy đang phục hồi chức năng sau ca phẫu thuật đầu gối.", en: "He is undergoing physical rehabilitation after knee surgery."},
+        {vi: "Tiêm chủng là cách tốt nhất để ngăn ngừa bệnh truyền nhiễm.", en: "Vaccination is the best way to prevent infectious diseases."},
+        {vi: "Bác sĩ khuyên tôi nên tăng cường uống nước và chất xơ.", en: "The doctor advised me to increase my water and fiber intake."},
+        {vi: "Thiếu vitamin D có thể ảnh hưởng đến mật độ xương.", en: "A lack of Vitamin D can affect bone density."},
+        {vi: "Tôi cần tìm một chuyên gia dinh dưỡng để lập kế hoạch ăn kiêng.", en: "I need to find a nutritionist to plan a diet."},
+        {vi: "Hệ thống miễn dịch mạnh mẽ giúp chống lại virus.", en: "A strong immune system helps fight off viruses."},
+        {vi: "Tập yoga giúp cải thiện sự linh hoạt và cân bằng.", en: "Practicing yoga helps improve flexibility and balance."},
+        {vi: "Uống thuốc theo đúng liều lượng mà bác sĩ đã kê đơn.", en: "Take the medication exactly as prescribed by the doctor."},
+        {vi: "Sàng lọc ung thư định kỳ có thể cứu sống người bệnh.", en: "Regular cancer screening can be life-saving."}
+    ],
+    "7. Giáo Dục": [
+        {vi: "Sinh viên đang chuẩn bị cho kỳ thi cuối kỳ rất quan trọng.", en: "The students are preparing for the crucial final exams."},
+        {vi: "Giáo dục trực tuyến đang ngày càng trở nên phổ biến.", en: "Online education is becoming increasingly popular."},
+        {vi: "Tôi đang theo học một khóa đào tạo nghề ngắn hạn.", en: "I am attending a short-term vocational training course."},
+        {vi: "Nhà trường khuyến khích học sinh phát triển tư duy phản biện.", en: "The school encourages students to develop critical thinking."},
+        {vi: "Công nhận bằng cấp quốc tế giúp sinh viên có thêm cơ hội.", en: "International degree recognition gives students more opportunities."},
+        {vi: "Chương trình giảng dạy được thiết kế để phù hợp với thị trường lao động.", en: "The curriculum is designed to fit the labor market."},
+        {vi: "Họ cung cấp học bổng toàn phần cho sinh viên xuất sắc.", en: "They offer full scholarships for outstanding students."},
+        {vi: "Giáo viên đã sử dụng các phương pháp giảng dạy tương tác.", en: "The teacher used interactive teaching methods."},
+        {vi: "Việc học tập suốt đời là chìa khóa để giữ vững khả năng cạnh tranh.", en: "Lifelong learning is the key to staying competitive."},
+        {vi: "Học sinh phải hoàn thành luận văn tốt nghiệp để ra trường.", en: "Students must complete a graduation thesis to graduate."},
+        {vi: "Trường đại học này nổi tiếng với các nghiên cứu khoa học tiên tiến.", en: "This university is renowned for its advanced scientific research."},
+        {vi: "Lớp học phụ đạo giúp những học sinh gặp khó khăn theo kịp bài giảng.", en: "Tutoring sessions help struggling students keep up with the lessons."},
+        {vi: "Đánh giá theo năng lực tập trung vào kỹ năng thực tế.", en: "Competency-based assessment focuses on practical skills."},
+        {vi: "Tôi đang cải thiện khả năng nói trước công chúng của mình.", en: "I am improving my public speaking skills."},
+        {vi: "Sinh viên nên tham gia các hoạt động ngoại khóa để trau dồi kinh nghiệm.", en: "Students should participate in extracurricular activities to gain experience."}
+    ],
+    "8. Công Việc": [
+        {vi: "Tôi đang tìm kiếm một vị trí quản lý cấp cao.", en: "I am looking for a senior management position."},
+        {vi: "Lương thưởng và phúc lợi là yếu tố quan trọng khi chọn công việc.", en: "Salary and benefits are important factors when choosing a job."},
+        {vi: "Công ty đang tổ chức một buổi đánh giá hiệu suất nhân viên.", en: "The company is holding an employee performance review session."},
+        {vi: "Bạn có kinh nghiệm làm việc trong môi trường đa quốc gia không?", en: "Do you have experience working in a multinational environment?"},
+        {vi: "Cần phải cải thiện kỹ năng giao tiếp để thăng tiến.", en: "Communication skills need to be improved for career advancement."},
+        {vi: "Hợp đồng lao động bao gồm các điều khoản về bảo mật thông tin.", en: "The employment contract includes clauses on confidentiality."},
+        {vi: "Anh ấy đã được thăng chức lên vị trí giám đốc chi nhánh.", en: "He was promoted to the position of branch manager."},
+        {vi: "Hãy gửi sơ yếu lý lịch (CV) của bạn trước hạn chót.", en: "Please submit your Curriculum Vitae (CV) before the deadline."},
+        {vi: "Chúng tôi đang áp dụng mô hình làm việc từ xa linh hoạt.", en: "We are adopting a flexible remote work model."},
+        {vi: "Tinh thần làm việc nhóm là chìa khóa để dự án thành công.", en: "Teamwork spirit is key to project success."},
+        {vi: "Cô ấy là một người giải quyết vấn đề xuất sắc dưới áp lực.", en: "She is an excellent problem-solver under pressure."},
+        {vi: "Chúng ta cần tuyển dụng thêm nhân sự có kỹ năng chuyên môn cao.", en: "We need to hire more personnel with highly specialized skills."},
+        {vi: "Việc đào tạo lại lực lượng lao động là cần thiết trong thời đại công nghệ.", en: "Retraining the workforce is necessary in the age of technology."},
+        {vi: "Môi trường làm việc độc hại ảnh hưởng đến năng suất.", en: "A toxic work environment affects productivity."},
+        {vi: "Tôi đã nhận được một lời mời làm việc với mức lương cạnh tranh.", en: "I received a job offer with a competitive salary."}
+    ],
+    "9. Sở Thích & Ẩm Thực": [ /* Gộp hai chủ đề nhỏ để có đủ câu */
+        {vi: "Sở thích của tôi là làm vườn và chăm sóc cây cảnh.", en: "My hobby is gardening and taking care of potted plants."},
+        {vi: "Anh ấy có đam mê sưu tập tiền xu cổ từ nhiều nước.", en: "He has a passion for collecting antique coins from various countries."},
+        {vi: "Món ăn này có hương vị cay nồng đặc trưng của vùng.", en: "This dish has a characteristic pungent and spicy flavor of the region."},
+        {vi: "Tôi muốn đặt một bàn cho hai người vào tối nay.", en: "I would like to reserve a table for two tonight."},
+        {vi: "Đầu bếp đã sử dụng nguyên liệu tươi ngon nhất từ địa phương.", en: "The chef used the freshest local ingredients."},
+        {vi: "Chơi cờ vua rèn luyện tư duy chiến lược và sự tập trung.", en: "Playing chess trains strategic thinking and focus."},
+        {vi: "Tôi đang theo học một lớp học vẽ sơn dầu vào buổi tối.", en: "I am taking an oil painting class in the evening."},
+        {vi: "Sở thích của cô ấy là tự làm nến thơm tại nhà.", en: "Her hobby is making scented candles at home."},
+        {vi: "Anh ấy dành hàng giờ để nghiên cứu phả hệ gia đình.", en: "He spends hours researching his family genealogy."},
+        {vi: "Tôi mới bắt đầu học chơi đàn ukulele.", en: "I have just started learning to play the ukulele."},
+        {vi: "Món khai vị này bao gồm phô mai thủ công và thịt nguội.", en: "This appetizer consists of artisan cheeses and cured meats."},
+        {vi: "Tôi đang tìm kiếm một công thức làm bánh sô cô la không trứng.", en: "I am looking for a recipe for an eggless chocolate cake."},
+        {vi: "Nhà hàng này nổi tiếng với các món ăn chay sáng tạo.", en: "This restaurant is famous for its creative vegetarian dishes."},
+        {vi: "Tráng miệng bằng kem vani tự làm là hoàn hảo.", en: "Having homemade vanilla ice cream for dessert is perfect."},
+        {vi: "Rượu vang đỏ này kết hợp tuyệt vời với thịt bò bít tết.", en: "This red wine pairs excellently with beef steak."}
+    ],
+    "10. Du Lịch": [
+        {vi: "Chúng tôi đã đặt một chuyến bay khứ hồi đến Paris.", en: "We have booked a round-trip flight to Paris."},
+        {vi: "Kế hoạch du lịch bụi của bạn kéo dài bao lâu?", en: "How long is your backpacking trip planned for?"},
+        {vi: "Tôi muốn tìm một khách sạn có tầm nhìn ra biển.", en: "I want to find a hotel with an ocean view."},
+        {vi: "Hộ chiếu của tôi sắp hết hạn và cần phải gia hạn.", en: "My passport is about to expire and needs to be renewed."},
+        {vi: "Địa điểm du lịch này thu hút rất nhiều khách quốc tế.", en: "This tourist destination attracts a lot of international visitors."},
+        {vi: "Tôi cần đổi tiền tệ địa phương trước khi khởi hành.", en: "I need to exchange local currency before departure."},
+        {vi: "Chúng tôi đã thuê một chiếc xe máy để khám phá vùng nông thôn.", en: "We rented a scooter to explore the countryside."},
+        {vi: "Hãy mua bảo hiểm du lịch để đề phòng các trường hợp khẩn cấp.", en: "Buy travel insurance in case of emergencies."},
+        {vi: "Mùa thấp điểm là thời gian tốt nhất để tránh đám đông.", en: "The off-season is the best time to avoid the crowds."},
+        {vi: "Tôi đã đặt phòng ở một nhà nghỉ có giường tầng (hostel) giá rẻ.", en: "I booked a bed at a budget hostel."},
+        {vi: "Hướng dẫn viên du lịch cung cấp những thông tin rất chi tiết.", en: "The tour guide provided very detailed information."},
+        {vi: "Việc đi bộ xuyên rừng kéo dài 5 ngày đòi hỏi phải chuẩn bị kỹ lưỡng.", en: "The five-day jungle trek requires thorough preparation."},
+        {vi: "Thẻ lên máy bay điện tử giúp tôi tiết kiệm thời gian ở sân bay.", en: "The electronic boarding pass saved me time at the airport."},
+        {vi: "Họ đang tìm kiếm những trải nghiệm văn hóa chân thực.", en: "They are looking for authentic cultural experiences."},
+        {vi: "Lệ phí thị thực (visa fee) phải được thanh toán trước khi nộp đơn.", en: "The visa fee must be paid before submitting the application."}
+    ]
+};
+
+// Tạo nút chủ đề
+const dayButtons = document.getElementById("dayButtons");
+Object.keys(DATA).forEach(day => {
+    const btn = document.createElement("button");
+    btn.className = "folder-btn";
+    btn.textContent = day;
+    btn.onclick = () => selectDay(day);
+    dayButtons.appendChild(btn);
+});
+
+let currentList = [];
+let currentSentence = null;
+
+function selectDay(day) {
+    currentList = DATA[day];
+    document.getElementById("practiceArea").style.display = "block";
+    randomSentence();
+}
+
+function randomSentence() {
+    // Đảm bảo có câu để chọn
+    if (currentList.length === 0) {
+        document.getElementById("vietnamese").textContent = "Vui lòng chọn một chủ đề.";
+        document.getElementById("english").textContent = "";
+        document.getElementById("english").style.display = "none";
+        return;
+    }
+    
+    // Chọn câu ngẫu nhiên
+    const idx = Math.floor(Math.random() * currentList.length);
+    currentSentence = currentList[idx];
+
+    // Hiển thị câu Tiếng Việt và ẩn câu Tiếng Anh
+    document.getElementById("vietnamese").textContent = currentSentence.vi;
+    document.getElementById("english").textContent = currentSentence.en;
+    document.getElementById("english").style.display = "none";
+}
+
+function showEnglish() {
+    document.getElementById("english").style.display = "block";
+}
+</script>
+
+</body>
+</html>
